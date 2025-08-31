@@ -148,7 +148,7 @@ This is a complete documentation of the **E-Commerce REST API**, including all e
 | `/api/orders/get/:id` | GET | ✅ Yes | Get order by ID | ```bash curl -X GET http://localhost:3000/api/orders/get/ORDER_ID -H "Authorization: Bearer <accessToken>"``` |
 | `/api/orders/list` | GET | ✅ Yes | List orders (user → own orders, admin → all orders) | ```bash curl -X GET http://localhost:3000/api/orders/list -H "Authorization: Bearer <accessToken>"``` |
 | `/api/orders/cancel` | PATCH | ✅ Yes | Cancel order (if not shipped/delivered) | ```bash curl -X PATCH http://localhost:3000/api/orders/cancel -H "Content-Type: application/json" -H "Authorization: Bearer <accessToken>" -d '{"orderId":"68a92e0b51dd985f02cd986f"}'``` |
-| `/api/orders/update-status` | PATCH | ✅ Yes (Admin) | Update order status (`pending`, `shipped`, `delivered`, `cancelled`) | ```bash curl -X PATCH http://localhost:3000/api/orders/update-status -H "Content-Type: application/json" -H "Authorization: Bearer <adminAccessToken>" -d '{"orderId":"68a92e0b51dd985f02cd986f", "status":"shipped"}'``` |
+| `/api/orders/update-status` | PATCH | ✅ Yes (Admin) | Update order status (`pending`, `shipped`, `delivered`, `cancelled`) | ```bash curl -X PATCH http://localhost:3000/api/orders/update-status -H "Content-Type: application/json" -H "Authorization: Bearer <adminAccessToken>" -d '{"orderId":"68a92e0b51dd985f02cd986f", "status":"shipped"}'
 
 ## 👑 Admin API
 
@@ -157,6 +157,59 @@ This is a complete documentation of the **E-Commerce REST API**, including all e
 | `/api/admin/list-users` | GET | ✅ Yes (Admin) | Get a list of all users | ```bash curl -X GET http://localhost:3000/api/admin/list-users -H "Authorization: Bearer <ADMIN_ACCESS_TOKEN>"``` |
 | `/api/admin/promote-user` | PATCH | ✅ Yes (Admin) | Promote a user to admin | ```bash curl -X PATCH http://localhost:3000/api/admin/promote-user -H "Content-Type: application/json" -H "Authorization: Bearer <ADMIN_ACCESS_TOKEN>" -d '{"userId":"68a520bd27a4785d22df0e8e"}'``` |
 | `/api/admin/demote-user` | PATCH | ✅ Yes (Admin) | Demote user (remove admin role) | ```bash curl -X PATCH http://localhost:3000/api/admin/demote-user -H "Content-Type: application/json" -H "Authorization: Bearer <ADMIN_ACCESS_TOKEN>" -d '{"userId":"68a520bd27a4785d22df0e8e"}'``` |
+
+---
+
+# 📑 Ecommerce API — Invoices & Receipts
+
+هذا الجزء خاص بالتعامل مع **الفواتير (Invoices)** و **الإيصالات (Receipts)**.  
+كل الـ Endpoints بتحتاج **JWT Token** في الـ Header:
+
+```
+
+Authorization: Bearer \<ACCESS\_TOKEN>
+
+````
+
+---
+
+## 🧾 Invoices Endpoints
+
+| Action              | Method | Endpoint                                      | Query Params           | Example cURL |
+|---------------------|--------|-----------------------------------------------|------------------------|--------------|
+| **List Invoices**   | GET    | `/api/orders/listInvoices`                   | —                      | ```bash<br>curl -X GET "http://localhost:3000/api/orders/listInvoices" \<br>  -H "Authorization: Bearer <ACCESS_TOKEN>"``` |
+| **Get Invoice**     | GET    | `/api/orders/getInvoice`                     | `id=<ORDER_ID>`        | ```bash<br>curl -X GET "http://localhost:3000/api/orders/getInvoice?id=<ORDER_ID>" \<br>  -H "Authorization: Bearer <ACCESS_TOKEN>"``` |
+| **Cancel Invoice**  | PATCH  | `/api/orders/cancelInvoice`                  | `id=<ORDER_ID>`        | ```bash<br>curl -X PATCH "http://localhost:3000/api/orders/cancelInvoice?id=<ORDER_ID>" \<br>  -H "Authorization: Bearer <ACCESS_TOKEN>" \<br>  -H "Content-Type: application/json"``` |
+| **Download Invoice**| GET    | `/api/orders/downloadInvoice`                | `id=<ORDER_ID>`        | ```bash<br>curl -X GET "http://localhost:3000/api/orders/downloadInvoice?id=<ORDER_ID>" \<br>  -H "Authorization: Bearer <ACCESS_TOKEN>" \<br>  --output invoice.pdf``` |
+
+---
+
+## 🧾 Receipts Endpoints
+
+| Action               | Method | Endpoint                                       | Query Params            | Example cURL |
+|----------------------|--------|------------------------------------------------|-------------------------|--------------|
+| **List Receipts**    | GET    | `/api/orders/listReceipts`                    | —                       | ```bash<br>curl -X GET "http://localhost:3000/api/orders/listReceipts" \<br>  -H "Authorization: Bearer <ACCESS_TOKEN>"``` |
+| **Get Receipt**      | GET    | `/api/orders/getReceipt`                      | `id=<RECEIPT_ID>`       | ```bash<br>curl -X GET "http://localhost:3000/api/orders/getReceipt?id=<RECEIPT_ID>" \<br>  -H "Authorization: Bearer <ACCESS_TOKEN>"``` |
+| **Refund Receipt**   | PATCH  | `/api/orders/refundReceipt`                   | `id=<RECEIPT_ID>`       | ```bash<br>curl -X PATCH "http://localhost:3000/api/orders/refundReceipt?id=<RECEIPT_ID>" \<br>  -H "Authorization: Bearer <ACCESS_TOKEN>" \<br>  -H "Content-Type: application/json"``` |
+| **Download Receipt** | GET    | `/api/orders/downloadReceipt`                 | `id=<RECEIPT_ID>`       | ```bash<br>curl -X GET "http://localhost:3000/api/orders/downloadReceipt?id=<RECEIPT_ID>" \<br>  -H "Authorization: Bearer <ACCESS_TOKEN>" \<br>  --output receipt.pdf``` |
+
+---
+
+## ℹ️ Notes
+- أي طلب لازم يحتوي على **Authorization Header**.
+- للـ **download** Endpoints (`downloadInvoice`, `downloadReceipt`) لازم يتعامل الـ Frontend مع الـ Response كـ **Blob/File** علشان ينزل ملف PDF.
+- الـ `id` يختلف حسب:
+  - Invoices → `orderId`
+  - Receipts → `_id` بتاع الإيصال
+
+---
+
+## ✅ Example Access Token (للتجارب فقط)
+
+```text
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4YjExNzdmMzhlOWEyNzgzZjM1NmE0MSIsImVtYWlsIjoiaGFraW0yQGV4YTY4bXBsN2UxODY4Mi5jb20iLCJyb2xlIjoiYWRtaW4iLCJ1c2VybmFtZSI6Imhha2ltMiIsImlhdCI6MTc1NjYwODE4NywiZXhwIjoxNzU2NjExNzg3fQ.i5AdRobDUs52vhErmmfJLeBY0kCkctkkhWa6oAolwro
+````
+
 
 ---
 
@@ -818,4 +871,3 @@ GitHub: [@abdelhakimgafer1](https://github.com/abdelhakimgafer1)
 
 ✅ Like it? Star it. Want more? Ask for the Pro version!
 ```
-# Ecommerce-Readme-file
